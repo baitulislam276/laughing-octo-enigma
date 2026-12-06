@@ -509,7 +509,31 @@ class MainActivity : Activity() {
         iconLayer.removeView(old)
         addItemView(item, false)
     }
-
+    private fun buildMailCell(item: Item, title: String): View {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val icon = MailIconView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(item.size), dp(item.size))
+        }
+        val label = TextView(this).apply {
+            text = title
+            setTextColor(Color.WHITE)
+            textSize = 12f
+            maxLines = 1
+            gravity = Gravity.CENTER
+            setShadowLayer(4f, 0f, 0f, Color.BLACK)
+        }
+        cell.addView(icon)
+        cell.addView(label)
+        return cell
+    }
     private fun createItemView(item: Item): View? {
         if (item.kind == "clock") {
             return buildClockView(item.shape).apply {
@@ -532,7 +556,9 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             return null
         }
-
+        if (item.pkg.contains("mail", ignoreCase = true) || item.pkg == "com.google.android.gm") {
+            return buildMailCell(item, ai.loadLabel(packageManager).toString())
+        }
         val cell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
